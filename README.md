@@ -52,6 +52,35 @@ settings.muted = true
 sound.follow() // after every change of a mute, a volume or the setting
 ```
 
+### Controllers
+
+`openPads` reads controllers: which one was used last, what is held, what was just pressed, and where a menu should move. How a stick feels in play is up to the game.
+
+```js
+import { BUTTON, openPads } from 'beanbag/pad'
+
+const pads = openPads()
+
+// in every frame
+const pad = pads.read(now)
+if (pad?.pressed[BUTTON.menu]) openMenu()
+if (pad?.moved) moveFocus(pad.moved) // 'up', 'down', 'left' or 'right'
+```
+
+### Shared keys
+
+`sharedKey` tells the keys that mean the same in every game: M mutes or unmutes, and Esc opens pause or settings.
+
+```js
+import { sharedKey } from 'beanbag/keys'
+
+addEventListener('keydown', (event) => {
+  const key = sharedKey(event)
+  if (key === 'mute') toggleMute()
+  if (key === 'menu') openMenu()
+})
+```
+
 ## Measure a game
 
 `npm run perf` measures how hard a game works the computer, and compares versions of it. It builds them from GitHub, opens the same scenes in each, and takes turns between them. It needs Node 22 and the installed Chrome.
