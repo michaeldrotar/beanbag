@@ -6,13 +6,49 @@ It handles how a game runs, not how it looks or plays. Each game keeps its own r
 
 ## What belongs here
 
-Code goes in only if all three are true:
+Code goes in if it checks that games keep Beanbag's promises, or if all three of these are true:
 
 1. It runs inside a game while someone plays.
 2. At least two games use it today.
 3. It would still make sense in a game nobody has thought of yet.
 
 Accounts, the header, visit counts, holidays and the studio intro belong to [stay-put-games](https://github.com/michaeldrotar/stay-put-games).
+
+## Measure a game
+
+`npm run perf` measures how hard a game works the computer, and compares versions of it. It builds them from GitHub, opens the same scenes in each, and takes turns between them. It needs Node 22 and the installed Chrome.
+
+```sh
+npm install
+npm run perf -- parallax                         # what is on main now
+npm run perf -- parallax 93e3e0e main            # two or more versions, by commit, branch or address
+npm run perf -- parallax --scene "The Reactor"   # only this scene
+npm run perf -- parallax --runs 5                # instead of 3
+npm run perf -- parallax --profile               # also the functions that take the most time
+npm run perf -- parallax http://localhost:5173 --scenes ../parallax/perf/scenes.js   # work that isn't on GitHub yet
+```
+
+A line ends in LOOK when a measure is worse by more than a tenth in every run, and by enough to notice. To find the cause:
+
+1. Run it again with only that scene and `--runs 5`, while nothing else is busy.
+2. Try commits between the two versions until one makes the difference.
+3. Add `--profile` for that commit and the one before it. If the functions look the same, the graphics card or the sound is doing the work: compare `draws in a frame`, and try the scene muted.
+
+`without focus` is the frame rate while another window is in use. It stays the same as `frames a second`, unless the game pauses then.
+
+`draws in a frame` barely changes between runs. The processor and watts depend on what else the computer is doing, so compare them only within one report. Watts need a Mac with an Apple chip.
+
+### A game's scenes
+
+Each game has a `perf/scenes.js` with the few moments people spend the most time in and the busiest one. A scene opens `path`, and `enter` returns when it's ready to measure. It gets a Playwright `page`, and should show the same thing every time, with a fixed seed, save and clock where the game allows it.
+
+```js
+export default {
+  'Crowded battle': { path: '/play', enter: async (page) => { /* … */ } },
+}
+```
+
+[stay-put-games](https://github.com/michaeldrotar/stay-put-games#performance) measures every game that changed each night.
 
 ## Copyright
 
