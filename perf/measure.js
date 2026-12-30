@@ -9,6 +9,7 @@ import { chromium } from 'playwright'
 const run = promisify(execFile)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const MAC = process.platform === 'darwin'
+const APPLE = MAC && process.arch === 'arm64'
 const SECONDS = 8
 
 // One measurement at a time on this computer, because they share the processor and the graphics card.
@@ -38,16 +39,21 @@ export async function alone(work) {
   }
 }
 
-/** Watts used by the whole computer. Only Apple's own chips say. */
-let meter
-async function watts(seconds) {
-  if (!MAC || process.arch !== 'arm64') return void await sleep(seconds * 1000)
-  meter ??= (async () => {
-    const program = join(mkdtempSync(join(tmpdir(), 'beanbag-')), 'energy')
-    await run('cc', ['-O2', fileURLToPath(new URL('energy.c', import.meta.url)), '-o', program, '-framework', 'CoreFoundation', '-lIOReport'])
+/** Runs one of the C programs in this folder, built once, and returns what it prints. */
+const programs = {}
+async function ask(name, args, libraries = []) {
+  programs[name] ??= (async () => {
+    const program = join(mkdtempSync(join(tmpdir(), 'beanbag-')), name)
+    await run('cc', ['-O2', fileURLToPath(new URL(`${name}.c`, import.meta.url)), '-o', program, ...libraries])
     return program
   })()
-  const all = JSON.parse((await run(await meter, [String(seconds)])).stdout)
+  return JSON.parse((await run(await programs[name], args.map(String))).stdout)
+}
+
+/** Watts used by the whole computer. Only Apple's own chips say. */
+async function watts(seconds) {
+  if (!APPLE) return void await sleep(seconds * 1000)
+  const all = await ask('energy', [seconds], ['-framework', 'CoreFoundation', '-lIOReport'])
   return { gpu: all['GPU Energy'], power: all['GPU Energy'] + all['CPU Energy'] + (all.DRAM0 ?? 0) }
 }
 
@@ -109,12 +115,16 @@ export async function measure(url, scene, { profile } = {}) {
     await tab.send('Performance.enable')
     const main = async () => (await tab.send('Performance.getMetrics')).metrics.find(({ name }) => name === 'TaskDuration').value
     const processes = async () => (await root.send('SystemInfo.getProcessInfo')).processInfo
+    const instructions = async (list) => APPLE ? ask('instructions', list.map(({ id }) => id)) : undefined
+    if (APPLE) await instructions([])
     if (profile) {
       await tab.send('Profiler.enable')
       await tab.send('Profiler.start')
     }
     const [before, busy, start] = [await processes(), await main(), performance.now()]
+    const ran = await instructions(before)
     const used = await watts(SECONDS)
+    const done = await instructions(before)
     const [after, busier, end] = [await processes(), await main(), performance.now()]
     const took = (end - start) / 1000
     if (profile) writeFileSync(profile, JSON.stringify((await tab.send('Profiler.stop')).profile))
@@ -140,6 +150,7 @@ export async function measure(url, scene, { profile } = {}) {
       'frames a second': drawn.fps,
       'without focus': unfocused.fps,
       'draws in a frame': drawn.draws / (drawn.frames || 1),
+      'instructions, M a frame': APPLE && drawn.fps ? (done - ran) / took / drawn.fps / 1e6 : undefined,
       'processor, % of a core': cpu,
       'main thread, ms a second': (busier - busy) / took * 1000,
       'graphics, W': used && used.gpu - rest.gpu,
