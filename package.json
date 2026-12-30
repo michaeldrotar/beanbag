@@ -3,17 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
+    "./loop": {
+      "types": "./src/loop.d.ts",
+      "default": "./src/loop.js"
+    },
     "./perf": "./perf/index.js"
   },
   "bin": {
     "beanbag-perf": "perf/cli.js"
   },
   "files": [
-    "perf"
+    "perf",
+    "src"
   ],
   "scripts": {
-    "test": "node --test",
+    "test": "tsc && node --test",
     "perf": "node perf/cli.js"
   },
   "peerDependencies": {
@@ -25,6 +31,7 @@
     }
   },
   "devDependencies": {
-    "playwright": "^1.66.1"
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
   }
 }
