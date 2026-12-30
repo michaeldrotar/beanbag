@@ -36,7 +36,7 @@ A line ends in LOOK when a measure is worse by more than a tenth in every run, a
 
 `without focus` is the frame rate while another window is in use. It stays the same as `frames a second`, unless the game pauses then.
 
-`draws in a frame` barely changes between runs. The processor and watts depend on what else the computer is doing, so compare them only within one report. Watts need a Mac with an Apple chip.
+`draws in a frame` and `instructions, M a frame`, in millions, barely change between runs. The processor and watts depend on what else the computer is doing and on how fast its chip runs at the time, so compare them only within one report. Instructions and watts need a Mac with an Apple chip.
 
 ### A game's scenes
 

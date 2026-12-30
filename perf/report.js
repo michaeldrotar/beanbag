@@ -2,7 +2,7 @@ export const median = (list) => list.toSorted((a, b) => a - b)[Math.floor(list.l
 const show = (value) => value === undefined ? 'n/a' : Math.abs(value) < 10 ? value.toFixed(1) : value.toFixed(0)
 const MORE_IS_BETTER = ['frames a second', 'without focus']
 // Below these, a big share is still a difference nobody would notice.
-const SMALL = { 'frames a second': 2, 'without focus': 2, 'draws in a frame': 2, 'processor, % of a core': 3, 'main thread, ms a second': 10, 'graphics, W': 0.5, 'all power, W': 2, 'memory, MB': 30, 'JavaScript memory, MB': 3 }
+const SMALL = { 'frames a second': 2, 'without focus': 2, 'draws in a frame': 2, 'instructions, M a frame': 2, 'processor, % of a core': 3, 'main thread, ms a second': 10, 'graphics, W': 0.5, 'all power, W': 2, 'memory, MB': 30, 'JavaScript memory, MB': 3 }
 
 /** Whether a measure got clearly worse: by over a tenth, by enough to matter, and in every run. */
 export function worse(measure, before, after) {
