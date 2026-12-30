@@ -13,6 +13,14 @@
       "types": "./src/sound.d.ts",
       "default": "./src/sound.js"
     },
+    "./pad": {
+      "types": "./src/pad.d.ts",
+      "default": "./src/pad.js"
+    },
+    "./keys": {
+      "types": "./src/keys.d.ts",
+      "default": "./src/keys.js"
+    },
     "./perf": "./perf/index.js"
   },
   "bin": {
