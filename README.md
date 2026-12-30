@@ -14,6 +14,26 @@ Code goes in if it checks that games keep Beanbag's promises, or if all three of
 
 Accounts, the header, visit counts, holidays and the studio intro belong to [stay-put-games](https://github.com/michaeldrotar/stay-put-games).
 
+## Run a game
+
+Each part is an import of its own, so that a game only bundles what it uses. All of them come with types.
+
+### Frame loop
+
+`openLoop` decides when a game steps and draws: about 60 times a second, or on every frame that the screen has. It can keep the picture at 30 a second while the player uses another window, and rest while nothing changes. A hidden page gets no frames.
+
+```js
+import { openLoop } from 'beanbag/loop'
+
+const loop = openLoop((now, draws) => {
+  step(now)
+  if (draws) draw()
+  return paused ? Infinity : 0 // how many milliseconds the picture can stay as it is
+}, { full: () => settings.fullFrameRate, limit: () => settings.limitInBackground })
+
+loop.wake() // to start, and whenever something changes during a rest
+```
+
 ## Measure a game
 
 `npm run perf` measures how hard a game works the computer, and compares versions of it. It builds them from GitHub, opens the same scenes in each, and takes turns between them. It needs Node 22 and the installed Chrome.
