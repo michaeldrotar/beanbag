@@ -34,6 +34,24 @@ const loop = openLoop((now, draws) => {
 loop.wake() // to start, and whenever something changes during a rest
 ```
 
+### Sound rules
+
+`openSound` decides when a game may be heard, and rests the sound engine when it may not: when the player uses another window or tab, unless they want sound in the background, and when there is nothing to hear. Silence comes at once, and sound returns with a quick fade. The game makes the sounds, and may give the context any sample rate.
+
+```js
+import { openSound } from 'beanbag/sound'
+
+const context = new AudioContext()
+const sound = openSound(context, {
+  audible: () => !settings.muted && settings.volume > 0,
+  background: () => settings.soundInBackground,
+})
+mixer.connect(sound.out).connect(context.destination)
+
+settings.muted = true
+sound.follow() // after every change of a mute, a volume or the setting
+```
+
 ## Measure a game
 
 `npm run perf` measures how hard a game works the computer, and compares versions of it. It builds them from GitHub, opens the same scenes in each, and takes turns between them. It needs Node 22 and the installed Chrome.

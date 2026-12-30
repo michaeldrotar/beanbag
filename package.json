@@ -9,6 +9,10 @@
       "types": "./src/loop.d.ts",
       "default": "./src/loop.js"
     },
+    "./sound": {
+      "types": "./src/sound.d.ts",
+      "default": "./src/sound.js"
+    },
     "./perf": "./perf/index.js"
   },
   "bin": {
