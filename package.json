@@ -1,6 +1,6 @@
 {
   "name": "stubworks",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -16,6 +16,10 @@
     "./pad": {
       "types": "./src/pad.d.ts",
       "default": "./src/pad.js"
+    },
+    "./look": {
+      "types": "./src/look.d.ts",
+      "default": "./src/look.js"
     },
     "./keys": {
       "types": "./src/keys.d.ts",

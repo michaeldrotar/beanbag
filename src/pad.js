@@ -1,4 +1,9 @@
 export const BUTTON = /** @type {const} */ ({ bottom: 0, right: 1, left: 2, top: 3, leftShoulder: 4, rightShoulder: 5, leftTrigger: 6, rightTrigger: 7, view: 8, menu: 9 })
+
+const NINTENDOS = /057e|nintendo|joy-con|^pro controller/i
+/** @type {typeof import('./pad.d.ts').buttonsOf} */
+export const buttonsOf = (id) => NINTENDOS.test(id) ? { confirm: BUTTON.right, back: BUTTON.bottom } : { confirm: BUTTON.bottom, back: BUTTON.right }
+
 /** How far a stick has to go to point somewhere, and how far back to stop. */
 const PUSH = 0.5, BACK = 0.35
 /** Milliseconds until a direction that is held moves a menu again, and from then on. */

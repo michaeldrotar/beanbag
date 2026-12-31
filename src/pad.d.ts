@@ -7,6 +7,12 @@ export const BUTTON: {
   readonly view: 8, readonly menu: 9
 }
 
+/**
+ * Which button confirms in a menu and which goes back, on the controller with this `id`. Nintendo confirms with the one on the right,
+ * also on a single Joy-Con that is held on its side. All others confirm with the one at the bottom.
+ */
+export function buttonsOf(id: string): { readonly confirm: 0 | 1, readonly back: 0 | 1 }
+
 /** A controller, as it was when it was last read. It is the same object each time, so copy what has to be kept. */
 export interface Pad {
   /** What the browser tells about it, such as its `id` and its other stick. */

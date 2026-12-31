@@ -59,7 +59,7 @@ sound.follow() // after every change of a mute, a volume or the setting
 `openPads` reads controllers: which one was used last, what is held, what was just pressed, and where a menu should move. How a stick feels in play is up to the game.
 
 ```js
-import { BUTTON, openPads } from 'stubworks/pad'
+import { BUTTON, buttonsOf, openPads } from 'stubworks/pad'
 
 const pads = openPads()
 
@@ -67,7 +67,30 @@ const pads = openPads()
 const pad = pads.read(now)
 if (pad?.pressed[BUTTON.menu]) openMenu()
 if (pad?.moved) moveFocus(pad.moved) // 'up', 'down', 'left' or 'right'
+if (pad) {
+  const { confirm, back } = buttonsOf(pad.gamepad.id)
+  if (pad.pressed[confirm]) choose()
+  if (pad.pressed[back]) goBack()
+}
 ```
+
+`buttonsOf` follows each controller's own convention. Nintendo confirms with the button on the right and goes back with the one at the bottom, also on a single Joy-Con that is held on its side. Every other controller has it the other way round. It is for menus: in play, a button does the same on every controller.
+
+### Button pictures
+
+`lookOf` tells what is on each button of a controller, as a `name` for text and as a `picture`. Where nobody knows what is on it, both say where the button is.
+
+```js
+import { BUTTON, buttonsOf } from 'stubworks/pad'
+import { PART, lookOf } from 'stubworks/look'
+
+const look = lookOf(pad.gamepad.id)
+hint.innerHTML = `${look[buttonsOf(pad.gamepad.id).confirm].picture} Play`
+look[BUTTON.leftShoulder].name // 'LB', 'L1' or 'L'
+look[PART.leftStick].picture // also `rightStick` and `dpad`
+```
+
+The game styles the pictures. Each has the class `glyph`, and the [types](src/look.d.ts) list the classes inside.
 
 ### Shared keys
 
