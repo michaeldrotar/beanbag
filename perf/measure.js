@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { chromium } from 'playwright'
+import { held, megabytes, watch } from './held.js'
 
 const run = promisify(execFile)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -87,19 +88,28 @@ function counters() {
   }
 }
 
-/** Opens a scene in the installed Chrome and measures it once. `profile` is a file for the costliest functions. */
-export async function measure(url, scene, { profile } = {}) {
+/** Opens a scene in the installed Chrome, with `scripts` that run before the game does, and closes it after `work`. */
+export async function visit(url, scene, scripts, work) {
   const browser = await chromium.launch({ channel: 'chrome', args: [...(MAC ? ['--use-angle=metal'] : []), '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] })
   try {
     const context = await browser.newContext({ viewport: { width: 1728, height: 1117 }, deviceScaleFactor: 2 })
     // Measuring is not a visit.
     await context.route(/\/count\.js|\/ingest\/|posthog/, (route) => route.abort())
     const page = await context.newPage()
-    await page.addInitScript(counters)
-    const [root, tab] = [await browser.newBrowserCDPSession(), await context.newCDPSession(page)]
+    for (const script of scripts) await page.addInitScript(script)
+    const tab = await context.newCDPSession(page)
     await page.goto(url + scene.path, { waitUntil: 'load' })
     await scene.enter(page)
+    return await work({ browser, page, tab })
+  } finally {
+    await browser.close()
+  }
+}
 
+/** Measures a scene once. `profile` is a file for the costliest functions. `largest` is what holds the most memory. */
+export function measure(url, scene, { profile } = {}) {
+  return visit(url, scene, [counters, watch], async ({ browser, page, tab }) => {
+    const root = await browser.newBrowserCDPSession()
     const counted = async () => {
       const read = (step) => page.evaluate((step) => {
         window.__perf[step]()
@@ -129,10 +139,7 @@ export async function measure(url, scene, { profile } = {}) {
     const took = (end - start) / 1000
     if (profile) writeFileSync(profile, JSON.stringify((await tab.send('Profiler.stop')).profile))
     const cpu = after.reduce((sum, { id, cpuTime }) => sum + cpuTime - (before.find((one) => one.id === id)?.cpuTime ?? 0), 0) / took * 100
-    let memory
-    if (MAC) memory = (await run('ps', ['-o', 'rss=', '-p', after.map(({ id }) => id).join(',')])).stdout.trim().split(/\s+/).reduce((sum, kb) => sum + +kb, 0) / 1024
-    await tab.send('HeapProfiler.collectGarbage')
-    const heap = await page.evaluate(() => performance.memory.usedJSHeapSize / 1048576)
+    const { kinds, total, largest } = await held(page, tab)
 
     // A game that can still be seen keeps its full rate. Last, because some games pause.
     await page.evaluate(() => {
@@ -146,7 +153,7 @@ export async function measure(url, scene, { profile } = {}) {
     await page.goto('about:blank')
     await sleep(2000)
     const rest = used && await watts(4)
-    return {
+    const measures = {
       'frames a second': drawn.fps,
       'without focus': unfocused.fps,
       'draws in a frame': drawn.draws / (drawn.frames || 1),
@@ -155,12 +162,14 @@ export async function measure(url, scene, { profile } = {}) {
       'main thread, ms a second': (busier - busy) / took * 1000,
       'graphics, W': used && used.gpu - rest.gpu,
       'all power, W': used && used.power - rest.power,
-      'memory, MB': memory,
-      'JavaScript memory, MB': heap,
+      'memory, MB': megabytes(total),
+      'graphics memory, MB': megabytes(kinds.textures + kinds['render targets'] + kinds.geometry),
+      'canvas memory, MB': megabytes(kinds.canvases),
+      'sound memory, MB': megabytes(kinds.sound),
+      'JavaScript memory, MB': megabytes(kinds['code and objects'] + kinds['raw data']),
     }
-  } finally {
-    await browser.close()
-  }
+    return { measures, largest }
+  })
 }
 
 /** The functions that took the most time of their own, from a saved profile. */

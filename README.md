@@ -116,7 +116,7 @@ npm run perf -- parallax                         # what is on main now
 npm run perf -- parallax 93e3e0e main            # two or more versions, by commit, branch or address
 npm run perf -- parallax --scene "The Reactor"   # only this scene
 npm run perf -- parallax --runs 5                # instead of 3
-npm run perf -- parallax --profile               # also the functions that take the most time
+npm run perf -- parallax --profile               # also what takes the most time and holds the most memory
 npm run perf -- parallax http://localhost:5173 --scenes ../parallax/perf/scenes.js   # work that isn't on GitHub yet
 ```
 
@@ -124,11 +124,28 @@ A line ends in LOOK when a measure is worse by more than a tenth in every run, a
 
 1. Run it again with only that scene and `--runs 5`, while nothing else is busy.
 2. Try commits between the two versions until one makes the difference.
-3. Add `--profile` for that commit and the one before it. If the functions look the same, the graphics card or the sound is doing the work: compare `draws in a frame`, and try the scene muted.
+3. Add `--profile` for that commit and the one before it. If the functions look the same, the graphics card or the sound is doing the work: compare `draws in a frame`, and try the scene muted. For memory, compare the lists of the largest things.
 
 `without focus` is the frame rate while another window is in use. It stays the same as `frames a second`, unless the game pauses then.
 
 `draws in a frame` and `instructions, M a frame`, in millions, barely change between runs. The processor and watts depend on what else the computer is doing and on how fast its chip runs at the time, so compare them only within one report. Instructions and watts need a Mac with an Apple chip.
+
+### Memory
+
+`memory, MB` is what the game itself holds, without the browser around it. It's made up of:
+
+- `graphics memory`: WebGL textures, render targets and geometry
+- `canvas memory`: canvases, with what WebGL keeps beside them to sort by depth and smooth edges
+- `sound memory`: sounds that are ready to play
+- `JavaScript memory`: code, objects and raw data such as typed arrays
+
+It leaves out pictures and videos in the page, WebGPU, workers, and the copies that the browser makes, such as the few it keeps of a canvas that changes.
+
+For a game that is already running, this tells what holds the memory in each scene, or in one of them:
+
+```sh
+node perf/memory.js http://localhost:5173 ../parallax/perf/scenes.js "The Reactor"
+```
 
 ### A game's scenes
 
