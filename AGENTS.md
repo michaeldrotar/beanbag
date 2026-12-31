@@ -1,4 +1,4 @@
-# Beanbag
+# Stubworks
 
 - Before adding anything, check it against "What belongs here" in the [README](README.md). When in doubt, leave it in the game.
 - Build only what the games use now.

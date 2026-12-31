@@ -1,6 +1,6 @@
 {
-  "name": "beanbag",
-  "version": "0.2.0",
+  "name": "stubworks",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -24,7 +24,7 @@
     "./perf": "./perf/index.js"
   },
   "bin": {
-    "beanbag-perf": "perf/cli.js"
+    "stubworks-perf": "perf/cli.js"
   },
   "files": [
     "perf",
