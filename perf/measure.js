@@ -13,7 +13,7 @@ const APPLE = MAC && process.arch === 'arm64'
 const SECONDS = 8
 
 // One measurement at a time on this computer, because they share the processor and the graphics card.
-const LOCK = join(tmpdir(), 'beanbag-perf')
+const LOCK = join(tmpdir(), 'stubworks-perf')
 export async function alone(work) {
   for (let told = false; ; await sleep(1000)) {
     try {
@@ -43,7 +43,7 @@ export async function alone(work) {
 const programs = {}
 async function ask(name, args, libraries = []) {
   programs[name] ??= (async () => {
-    const program = join(mkdtempSync(join(tmpdir(), 'beanbag-')), name)
+    const program = join(mkdtempSync(join(tmpdir(), 'stubworks-')), name)
     await run('cc', ['-O2', fileURLToPath(new URL(`${name}.c`, import.meta.url)), '-o', program, ...libraries])
     return program
   })()

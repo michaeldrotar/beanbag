@@ -1,12 +1,14 @@
-# Beanbag
+# Stubworks
 
-Beanbag is what every [Stay Put Game](https://www.stayputgames.com) sits on. It makes a browser game run smoothly, stay light on battery, and feel right on any screen, with any controls.
+<img src="icon.svg" alt="" width="96">
+
+Stubworks is what every [Stay Put Game](https://www.stayputgames.com) sits on. It makes a browser game run smoothly, stay light on battery, and feel right on any screen, with any controls.
 
 It handles how a game runs, not how it looks or plays. Each game keeps its own rules, art, music and menus.
 
 ## What belongs here
 
-Code goes in if it checks that games keep Beanbag's promises, or if all three of these are true:
+Code goes in if it checks that games keep Stubworks's promises, or if all three of these are true:
 
 1. It runs inside a game while someone plays.
 2. At least two games use it today.
@@ -23,7 +25,7 @@ Each part is an import of its own, so that a game only bundles what it uses. All
 `openLoop` decides when a game steps and draws: about 60 times a second, or on every frame that the screen has. It can keep the picture at 30 a second while the player uses another window, and rest while nothing changes. A hidden page gets no frames.
 
 ```js
-import { openLoop } from 'beanbag/loop'
+import { openLoop } from 'stubworks/loop'
 
 const loop = openLoop((now, draws) => {
   step(now)
@@ -39,7 +41,7 @@ loop.wake() // to start, and whenever something changes during a rest
 `openSound` decides when a game may be heard, and rests the sound engine when it may not: when the player uses another window or tab, unless they want sound in the background, and when there is nothing to hear. Silence comes at once, and sound returns with a quick fade. The game makes the sounds, and may give the context any sample rate.
 
 ```js
-import { openSound } from 'beanbag/sound'
+import { openSound } from 'stubworks/sound'
 
 const context = new AudioContext()
 const sound = openSound(context, {
@@ -57,7 +59,7 @@ sound.follow() // after every change of a mute, a volume or the setting
 `openPads` reads controllers: which one was used last, what is held, what was just pressed, and where a menu should move. How a stick feels in play is up to the game.
 
 ```js
-import { BUTTON, openPads } from 'beanbag/pad'
+import { BUTTON, openPads } from 'stubworks/pad'
 
 const pads = openPads()
 
@@ -72,7 +74,7 @@ if (pad?.moved) moveFocus(pad.moved) // 'up', 'down', 'left' or 'right'
 `sharedKey` tells the keys that mean the same in every game: M mutes or unmutes, and Esc opens pause or settings.
 
 ```js
-import { sharedKey } from 'beanbag/keys'
+import { sharedKey } from 'stubworks/keys'
 
 addEventListener('keydown', (event) => {
   const key = sharedKey(event)
