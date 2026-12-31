@@ -106,6 +106,33 @@ addEventListener('keydown', (event) => {
 })
 ```
 
+### Glowing pictures
+
+`Glow` draws shapes of light, shaders and words with WebGL 2. Light may be brighter than the screen can show, and what is brightest blooms. The game says how light turns into colours, so that its pictures keep a look of their own.
+
+```js
+import { Glow, Particles } from 'stubworks/glow'
+
+const glow = new Glow(canvas, over, { // `over` is a second canvas on top, for the words
+  finish: 'vec3 finish(vec3 light) { return pow(light / (1. + light), vec3(1. / 2.2)); }',
+  font: 'system-ui, sans-serif',
+})
+const sparks = new Particles()
+
+// in every frame
+glow.resize()
+glow.begin(seconds)
+glow.fit(1, 0.6) // the camera shows a box this far to each side of the middle
+glow.disc(ball.x, ball.y, 0.02, [1, 0.8, 0.5], 1, 0.1) // 0.1 is how far its halo reaches
+sparks.draw(glow)
+glow.text('3 : 2', 0, -0.5, 24, [1, 1, 1])
+glow.end()
+```
+
+There are also lines, rings, arcs, polygons and lenses, and `shade` draws a shader over the whole picture, with clouds and the like at a lower cost. `Trail` follows something that moves, and `clamp`, `ease`, `near`, `mix` and `scale` help with movement and colours. The [types](src/glow.d.ts) explain each.
+
+It only holds the memory that the picture needs: the layer of words is as large as the words, and a hidden page has nothing to draw with.
+
 ## Measure a game
 
 `npm run perf` measures how hard a game works the computer, and compares versions of it. It builds them from GitHub, opens the same scenes in each, and takes turns between them. It needs Node 22 and the installed Chrome.
