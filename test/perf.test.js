@@ -15,6 +15,8 @@ test('a measure is worse only when it is by a lot, and in every run', () => {
   assert.equal(worse('processor, % of a core', [1, 1, 1], [2, 2, 2]), false, 'nobody would notice')
   assert.equal(worse('processor, % of a core', [45, 46, 47], [30, 31, 32]), false, 'it got better')
   assert.equal(worse('frames a second', [60, 60, 60], [40, 41, 42]), true, 'fewer frames are worse')
+  assert.equal(worse('memory, MB', [150, 150, 151], [190, 190, 191]), true, 'the game holds more')
+  assert.equal(worse('memory, MB', [150, 150, 151], [152, 153, 153]), false, 'a little more is no clear rise')
   assert.equal(worse('graphics, W', [undefined], [undefined]), false, 'this computer has no meter')
 })
 

@@ -4,6 +4,7 @@ import { mkdir, readdir, rm } from 'node:fs/promises'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
+import { listed } from './held.js'
 import { alone, costliest, measure } from './measure.js'
 import { report } from './report.js'
 import { serve } from './serve.js'
@@ -59,7 +60,7 @@ export async function compare(work, game, names, { scene: only, scenes: file, ru
       if (only && title !== only) continue
       const results = versions.map(({ name }) => ({ name, runs: [] }))
       // Taking turns, so that whatever else the computer does falls on every version alike.
-      for (let i = 0; i < runs; i++) for (const [at, { url }] of versions.entries()) results[at].runs.push(await alone(() => measure(url, scene)))
+      for (let i = 0; i < runs; i++) for (const [at, { url }] of versions.entries()) results[at].runs.push((await alone(() => measure(url, scene))).measures)
       say(report(`${game}: ${title}`, results))
       if (profile) for (const name of names) await functions(work, game, scene, name, say)
     }
@@ -70,8 +71,9 @@ export async function compare(work, game, names, { scene: only, scenes: file, ru
 
 async function functions(work, game, scene, version, say) {
   const { name, url, stop } = await open(work, game, version, true), file = resolve(work, `${game}-${name}.cpuprofile`.replace(/[^\w.-]+/g, '-'))
-  try { await alone(() => measure(url, scene, { profile: file })) } finally { stop() }
-  say([`\n${name}, the functions that take the most time. For all of it, open ${file} in Chrome's Performance panel.`, ...costliest(file).map(({ name: work, share }) => `${share.toFixed(1).padStart(5)}%  ${work}`)].join('\n'))
+  let largest
+  try { ({ largest } = await alone(() => measure(url, scene, { profile: file }))) } finally { stop() }
+  say([`\n${name}, the functions that take the most time. For all of it, open ${file} in Chrome's Performance panel.`, ...costliest(file).map(({ name: work, share }) => `${share.toFixed(1).padStart(5)}%  ${work}`), `\n${name}, what holds the most memory`, listed(largest)].join('\n'))
 }
 
 /** Removes the builds of a game, apart from this commit's. */
