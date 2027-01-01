@@ -1,6 +1,6 @@
 {
   "name": "stubworks",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -33,12 +33,17 @@
       "types": "./src/glow.d.ts",
       "default": "./src/glow.js"
     },
+    "./offline": {
+      "types": "./offline/index.d.ts",
+      "default": "./offline/index.js"
+    },
     "./perf": "./perf/index.js"
   },
   "bin": {
     "stubworks-perf": "perf/cli.js"
   },
   "files": [
+    "offline",
     "perf",
     "src"
   ],
