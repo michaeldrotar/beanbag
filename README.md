@@ -54,6 +54,39 @@ settings.muted = true
 sound.follow() // after every change of a mute, a volume or the setting
 ```
 
+### Music
+
+`Music` writes music while it plays, never the same way twice, and bells for what happens in the game, in tune with it. The game says what the music is made of, and plays it on instruments of its own.
+
+```js
+import { Music, gain, hz, swell, wave } from 'stubworks/music'
+
+const calm = {
+  root: 48, bpm: 96, mode: [0, 2, 4, 5, 7, 9, 11], scale: [0, 2, 4, 7, 9], // `scale` is for the bells
+  parts: ['open', 'walk', 'song'], // from `rest`, with two instruments, to `full`
+  turns: [[3, 0, 4, 5], [0, 4, 1, 3], [5, 4, 3, 4]], // four chords each
+}
+const music = new Music(calm)
+music.begin(context, {
+  out: bells, // where bells go
+  loud: () => settings.volume, // how loud new ones are
+  perform({ tones }, at, beat) { // the next bar, which starts at `at`
+    for (const tone of tones) {
+      const start = at + tone.at * beat, end = start + tone.len * beat, body = gain(tunes)
+      swell(body.gain, 0.1 * tone.vel, 0.01, start, end)
+      wave(body, 'triangle', hz(tone.midi), start, end)
+    }
+  },
+})
+
+music.heat = 0.8 // how lively the game is: fuller music, with more notes
+music.reply(true) // the next note of a tune that follows the chords
+music.note(5) // a bell on the scale
+music.play(tense) // from the next bar
+```
+
+There are also `chime` and `thud`. `place`, `noise`, `hiss` and `echo` also help to build instruments. The [types](src/music.d.ts) explain each.
+
 ### Controllers
 
 `openPads` reads controllers: which one was used last, what is held, what was just pressed, and where a menu should move. How a stick feels in play is up to the game.

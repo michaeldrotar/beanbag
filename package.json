@@ -1,6 +1,6 @@
 {
   "name": "stubworks",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -12,6 +12,10 @@
     "./sound": {
       "types": "./src/sound.d.ts",
       "default": "./src/sound.js"
+    },
+    "./music": {
+      "types": "./src/music.d.ts",
+      "default": "./src/music.js"
     },
     "./pad": {
       "types": "./src/pad.d.ts",
