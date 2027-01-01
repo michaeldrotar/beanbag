@@ -6,6 +6,27 @@
 const GAME = /* GAME */ null
 
 const OURS = 'stubworks-offline-'
+// For a page that isn't in the copy. Firefox stops asking a service worker that lets three pages fail, and then the game doesn't open either.
+const NO_CONNECTION = (home) => `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No connection</title>
+<style>
+  :root { color-scheme: light dark; font: 1.125rem/1.5 system-ui, sans-serif }
+  body { min-height: 100vh; margin: 0; display: grid; place-content: center; justify-items: center; padding: 1rem; box-sizing: border-box; text-align: center }
+  h1 { margin: 0; font-size: 1.5rem }
+  a { display: inline-block; padding: .6rem 1rem; color: inherit }
+</style>
+<main>
+  <h1>You’re not connected</h1>
+  <p>This page needs an internet connection. It opens by itself once you have one.</p>
+  <a href="">Try again</a>
+  <a href="${home}">Play the game</a>
+</main>
+<script>addEventListener('online', () => location.reload())</script>
+</html>
+`
 const copies = async () => (await caches.keys()).filter((name) => name.startsWith(OURS))
 
 if (GAME) {
@@ -60,14 +81,14 @@ if (GAME) {
   async function open(event, path) {
     try {
       return await fetch(event.request)
-    } catch (error) {
+    } catch {
       const page = pageAt(path), copy = page && await kept(page)
       if (copy) {
         away.add(event.resultingClientId)
         return copy
       }
       if (path === '/' && HOME) return Response.redirect(HOME)
-      throw error
+      return new Response(NO_CONNECTION(HOME ?? '/'), { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
     }
   }
 

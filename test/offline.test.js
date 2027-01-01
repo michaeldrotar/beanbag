@@ -130,8 +130,18 @@ describe('in a browser', { concurrency: true }, () => {
     assert.equal(await page.innerText('body'), 'level a')
     await visit('/')
     assert.equal(new URL(page.url()).pathname, '/play', 'the homepage is not kept, so it goes on to the game')
-    await assert.rejects(visit('/privacy', await context.newPage()), 'what is not kept fails as it would without a copy')
+    // Firefox gives up on a copy after three pages that fail.
+    for (let i = 0; i < 4; i++) {
+      assert.equal((await visit('/privacy')).status(), 503)
+      assert.match(await page.innerText('main'), /needs an internet connection/)
+    }
+    await page.getByRole('link', { name: 'Play the game' }).click()
+    await page.waitForURL('**/play')
+    assert.equal(await page.evaluate(() => globalThis.version), 'a')
+    await visit('/privacy')
     await connect()
+    await page.evaluate(() => dispatchEvent(new Event('online')))
+    await page.getByText('privacy', { exact: true }).waitFor()
     await visit('/')
     assert.equal(await page.innerText('body'), 'home')
   })
