@@ -93,8 +93,8 @@ export async function visit(url, scene, scripts, work) {
   const browser = await chromium.launch({ channel: 'chrome', args: [...(MAC ? ['--use-angle=metal'] : []), '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] })
   try {
     const context = await browser.newContext({ viewport: { width: 1728, height: 1117 }, deviceScaleFactor: 2 })
-    // Measuring is not a visit.
-    await context.route(/\/count\.js|\/ingest\/|posthog/, (route) => route.abort())
+    // Measuring is not a visit, and the games play without the studio's site.
+    await context.route(/\/\/www\.stayputgames\.com|\/ingest\/|posthog/, (route) => route.abort())
     const page = await context.newPage()
     for (const script of scripts) await page.addInitScript(script)
     const tab = await context.newCDPSession(page)
