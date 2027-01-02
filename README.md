@@ -178,10 +178,10 @@ export default defineConfig({
 })
 ```
 
-`pages` has the built HTML file for each address that works offline. `'/play/*'` stands for every address under `/play`. Offline, `/` opens the first address without a `*`, unless it's in the list itself. A game that is built in several steps adds the plugin to the last one.
+`pages` has the built HTML file for each address that works offline. `'/play/*'` stands for every address under `/play`, also for those with a file of their own. Offline, `/` opens the first address without a `*`, unless it's in the list itself. A game that is built in several steps adds the plugin to the last one.
 
 - **What is kept:** the pages, and every script, style, font, picture and sound whose whole name is in them or in what they load. That includes what only loads later, when it's first needed. A name that the code puts together, as in `media/${name}.jpg`, can't be found, so list those files in `also: ['media/court.jpg']`. The build says how many files that is and how large, and the built `offline.js` lists them. Nothing else is ever kept, such as accounts, visit counts, other sites and the homepage. Only the addresses in `pages` start a copy.
-- **The first visit:** the copy is made once the page has loaded, one file at a time, mostly from what the browser has just downloaded.
+- **The first visit:** the copy is made once the page has loaded, one file at a time, and asks the site only for what the browser doesn't have yet.
 - **Links out of the game:** offline, a link to the homepage opens the game again, and other pages say that they need a connection and open once there is one. To find out first, ask for the page with `fetch('/', { method: 'HEAD', cache: 'no-store' })`. The copy never answers that, and `navigator.onLine` is also true on Wi-Fi without internet.
 - **Updates:** the network always goes first, and the copy only steps in when it fails. So everyone online gets a new version as soon as it's published. The copy follows in the background, and is only replaced by a whole version. A game that is open plays on with the files that it started with. That needs a hash in the name of everything that changes with the code, which Vite gives to whatever isn't in `public`.
 - **Saves:** they stay as they are. Someone who loses the connection right after an update can still get the version before, so a game must not harm a save from a newer one.

@@ -53,6 +53,12 @@ test('files that the code puts a name together for are kept when they are listed
   const dist = build('also', 'a', { also: ['home.webp'] })
   assert.ok(kept(dist).includes('/home.webp'))
 })
+test('a page of its own under a shared address starts a copy, and is not kept', () => {
+  const dist = build('own', 'a', {}, { 'levels/first.html': '<body>first</body>' })
+  assert.match(readFileSync(join(dist, 'levels/first.html'), 'utf8'), /offline\.js/)
+  assert.doesNotMatch(readFileSync(join(dist, 'privacy.html'), 'utf8'), /offline\.js/)
+  assert.equal(kept(dist).includes('/levels/first.html'), false)
+})
 test('a build fails when something that should work offline is missing', () => {
   assert.throws(() => build('missing', 'a', { pages: { '/play': 'game.html' } }), /game\.html/)
   assert.throws(() => build('missing', 'a', { also: ['gone.webp'] }), /gone\.webp/)
@@ -146,6 +152,15 @@ describe('in a browser', { concurrency: true }, () => {
     assert.equal(await page.innerText('body'), 'home')
   })
 
+  // Playwright's WebKit doesn't let a copy have what the page has loaded.
+  test('a copy asks only for what the browser does not have yet, and for each file once', { skip: BROWSER === 'webkit' }, async (t) => {
+    const { game, visit, ready } = await open(t)
+    await visit('/play')
+    await ready()
+    const [script, later] = ['play', 'later'].map((name) => `/assets/${name}-aaaaaaaa.js`)
+    assert.deepEqual(game.asked.filter((path) => path !== '/favicon.ico').sort(), ['/play', '/look.svg', script, later, '/level', '/offline.js'].sort())
+  })
+
   test('a new version arrives at once, and a game that is open goes on', async (t) => {
     const { context, page, visit, ready, publish, copies, until, disconnect, connect } = await open(t)
     await visit('/play')
@@ -190,8 +205,8 @@ describe('in a browser', { concurrency: true }, () => {
     writeFileSync(join(game.live, 'look.svg'), 'of another version')
     game.asked.length = 0
     await page.reload()
-    // The page asks for it, and then the copy does twice.
-    while (game.asked.filter((path) => path === '/look.svg').length < 3) await page.waitForTimeout(50)
+    // The page asks for it, and then the copy does.
+    while (game.asked.filter((path) => path === '/look.svg').length < 2) await page.waitForTimeout(50)
     await ready()
     await disconnect()
     await page.reload()

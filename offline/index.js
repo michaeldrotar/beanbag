@@ -43,7 +43,13 @@ export function addOffline(folder, { pages, also = [], off = false }) {
   }
   const html = [...new Set(Object.values(pages))]
   for (const file of [...html, ...also]) if (!existsSync(join(folder, file))) throw new Error(`There is no ${file} in the built game to keep for offline play.`)
-  for (const page of html) {
+  // An address with a file of its own gets that file from the host, so it starts a copy too.
+  const inPages = (file) => {
+    const at = `/${file}`.replace(/(\/index)?\.html$/, '')
+    return Object.keys(pages).some((page) => page === at || (page.endsWith('/*') && at.startsWith(page.slice(0, -1))))
+  }
+  const own = readdirSync(folder, { recursive: true }).map((name) => name.replaceAll('\\', '/')).filter((name) => name.endsWith('.html') && inPages(name))
+  for (const page of new Set([...html, ...own])) {
     const text = readFileSync(join(folder, page), 'utf8'), end = text.lastIndexOf('</body>')
     if (end < 0) throw new Error(`${page} has no </body>, where offline play starts.`)
     writeFileSync(join(folder, page), text.slice(0, end) + START + text.slice(end))
