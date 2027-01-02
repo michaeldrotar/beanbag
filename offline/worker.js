@@ -40,8 +40,12 @@ if (GAME) {
 
   /** Puts a file in the copy, if it's exactly the one that this version was built with. */
   async function keep(cache, path) {
-    // From the version before, from what the page has just loaded, or from the site.
-    for (const source of [() => caches.match(path, { ignoreVary: true }), () => fetch(path), () => fetch(path, { cache: 'reload' })]) {
+    // Hosts send `/play.html` on to `/play`, which would be one more request for every page.
+    const clean = path.replace(/(\/index)?\.html$/, '') || '/'
+    const at = Object.keys(pages).find((page) => pages[page] === path && !page.endsWith('/*')) ?? clean
+    // From the version before, from what the browser still has, or from the site.
+    const sources = [() => caches.match(path, { ignoreVary: true }), () => fetch(at, { cache: 'force-cache' }), ...[...new Set([at, clean, path])].map((address) => () => fetch(address, { cache: 'reload' }))]
+    for (const source of sources) {
       const found = await source()
       if (!found?.ok) continue
       const body = await found.arrayBuffer()
